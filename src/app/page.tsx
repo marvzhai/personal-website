@@ -136,9 +136,9 @@ export default function Home() {
         </section>
 
         <section id="contact" className="relative z-10 mx-auto flex w-full max-w-3xl scroll-mt-[-2.75rem] flex-col items-center px-6 pb-24 pt-8 text-center md:scroll-mt-[-4.75rem] md:pb-32">
-          <h3 className="text-3xl font-bold md:text-5xl">Contact me here!</h3>
+          <h3 className="text-3xl font-bold md:text-5xl">Reach me here!</h3>
           <p className="mt-4 max-w-md text-base text-muted md:text-lg">
-            Got a project, an opportunity, or just want to say hi? My inbox is always open.
+            Interesed in connecting, reaching out, or just want to say hi? My inbox is always open.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 md:gap-4">
             {contacts.map((c) => (
