@@ -41,3 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 CLAUDE.md
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# throwaway verification builds
+/.next-verify/
+
+# local-only: original source images and Claude Code project files
+/source-images/
+/.claude/
+/ascii-src/

@@ -1,26 +1,437 @@
 @import "tailwindcss";
 
+/* ─── Color tokens (dark mono) ──────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #0D0D0D;
+  --foreground: #DFDFDF;
+  --accent:     #FFFFFF;
+  --muted:      #A0A0A0;
+  --surface:    #151515;
+  --border:     #2A2A2A;
 }
 
+/* ─── Tailwind v4 theme ─────────────────────────────────── */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent:     var(--accent);
+  --color-muted:      var(--muted);
+  --color-surface:    var(--surface);
+  --color-border:     var(--border);
+
+  --font-heading: var(--font-cormorant);
+  --font-sans:    var(--font-bdo);
+  --font-mono:    var(--font-dm-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ─── Base ──────────────────────────────────────────────── */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-bdo), system-ui, sans-serif;
+  overflow-x: hidden;
 }
+
+/* ─── Keyframes ─────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes nav-drop {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0);     }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes sweep {
+  from { transform: scaleX(0); transform-origin: left; }
+  to   { transform: scaleX(1); transform-origin: left; }
+}
+
+@keyframes nav-drop {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0);     }
+}
+
+@keyframes scroll-pulse {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(300%);  opacity: 0; }
+}
+
+/* ─── Animation helpers ─────────────────────────────────── */
+.animate-fade-in    { animation: fade-in  0.9s ease                          both; }
+.animate-nav-drop   { animation: nav-drop 0.9s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-slide-up   { animation: slide-up 1s   cubic-bezier(0.22,1,0.36,1)  both; }
+.animate-sweep      { animation: sweep    0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+.animate-nav-drop   { animation: nav-drop 0.9s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-scroll-pulse { animation: scroll-pulse 2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nav-drop, .animate-fade-in, .ascii-field { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-nav-drop { animation: none; }
+}
+
+/* ─── Text stroke ───────────────────────────────────────── */
+.text-stroke {
+  -webkit-text-stroke: 1.5px var(--foreground);
+  color: transparent;
+}
+
+/* ─── Nav tabs ──────────────────────────────────────────── */
+/* No box: a thin line sweeps in under the label on hover. */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after { width: 100%; }
+
+/* ─── Slow glowing outline on hover ─────────────────────── */
+/* 1px spread = the outline, blur = the glow; one 3s breath per cycle. */
+@keyframes outline-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 8px rgba(255, 255, 255, 0.1); }
+  50%      { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 22px rgba(255, 255, 255, 0.3); }
+}
+.btn-outline:hover,
+.btn-primary:hover,
+.project-card:not(:has(.card-beam)):hover {
+  animation: outline-glow 3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-outline:hover,
+  .btn-primary:hover,
+  .project-card:not(:has(.card-beam)):hover {
+    animation: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* ─── Buttons ───────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.75rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-bdo), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+.btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+
+/* Hero button. The <a> (.btn-morph-hit) is a fixed-size hit area: an invisible copy (.btn-morph-size)
+   holds its full rectangle, so hovering anywhere on it keeps the hover state even after the visible
+   .btn-morph has shrunk to a circle (no flicker at the edges). On hover the label slides away, the padding
+   closes in and the box rounds into a circle with a down arrow. Height 2.9rem = circle diameter
+   (arrow 1.1rem + 2 x 0.9rem padding). */
+.btn-morph-hit { display: inline-grid; place-items: center; cursor: pointer; }
+.btn-morph-hit > * { grid-area: 1 / 1; }
+.btn-morph,
+.btn-morph-size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.9rem;
+  padding: 0 1.75rem;
+  font-family: var(--font-bdo), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.btn-morph-size { visibility: hidden; }
+.btn-morph {
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 0;
+  pointer-events: none; /* the <a> receives the pointer, so the shrinking shape never changes the hover state */
+  transition: background 0.25s ease, transform 0.2s ease,
+    padding 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-morph-label {
+  display: inline-block;
+  max-width: 7rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.btn-morph-arrow {
+  flex: none;
+  width: 0;
+  height: 1.1rem;
+  opacity: 0;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease 0.15s;
+}
+.btn-morph-hit:hover .btn-morph,
+.btn-morph-hit:focus-visible .btn-morph {
+  padding: 0 0.9rem;
+  border-radius: 1.45rem;
+  background: var(--accent);
+  transform: translateY(-2px);
+  animation: outline-glow 3s ease-in-out infinite;
+}
+.btn-morph-hit:hover .btn-morph-label,
+.btn-morph-hit:focus-visible .btn-morph-label { max-width: 0; opacity: 0; }
+.btn-morph-hit:hover .btn-morph-arrow,
+.btn-morph-hit:focus-visible .btn-morph-arrow { width: 1.1rem; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-morph, .btn-morph-label, .btn-morph-arrow { transition: none; }
+  .btn-morph-hit:hover .btn-morph, .btn-morph-hit:focus-visible .btn-morph { animation: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6); }
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.75rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-bdo), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--foreground); transform: translateY(-2px); }
+
+/* ─── Travelling outline on project cards ───────────────── */
+/* An SVG laid exactly over the card's 1px border. The rect has pathLength=100, so a 22-long dash
+   covers 22% of the perimeter and moves at the same speed along every edge: it reads as one stretch
+   of the card's own outline lighting up and circling the box. */
+.project-card > .card-beam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+}
+.card-beam-line {
+  /* centre the stroke on the middle of the 1px border */
+  x: 0.5px;
+  y: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.25;
+  stroke-dasharray: 22 78;
+  animation: beam-run 14s linear infinite;
+  animation-play-state: paused;
+}
+@keyframes beam-run { to { stroke-dashoffset: -100; } }
+.project-card:hover > .card-beam,
+.project-card:focus-visible > .card-beam { opacity: 1; }
+.project-card:hover .card-beam-line,
+.project-card:focus-visible .card-beam-line { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) {
+  .card-beam-line { animation: none; stroke-dasharray: none; stroke: rgba(255, 255, 255, 0.6); }
+}
+
+/* ─── Spotify now-playing (glass) ───────────────────────── */
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 18rem;
+  max-width: 100%;
+  padding: 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 32px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.now-playing:hover { border-color: rgba(255, 255, 255, 0.28); }
+.np-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #fff;
+  animation: np-pulse 1.8s ease-in-out infinite;
+}
+@keyframes np-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .np-dot { animation: none; } }
+
+/* ─── Tech logos scattered over the hero landscape ─────── */
+/* logos fade at the left/right edges so they slide in and out instead of popping */
+.logo-field {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.tech-logo {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  animation: tech-logo-in 1.6s ease forwards;
+  transition: top 0.6s ease;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.8));
+}
+@keyframes tech-logo-in { to { opacity: var(--logo-opacity, 0.5); } }
+@media (prefers-reduced-motion: reduce) { .tech-logo { animation: none; opacity: var(--logo-opacity, 0.5); } }
+
+/* ─── Project card ──────────────────────────────────────── */
+.project-card {
+  position: relative;
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  background: rgba(13, 13, 13, 0.4);
+  /* no overflow:hidden: the travelling .card-beam sits outside the edge. Children are all inset:0 so nothing spills. */
+  transition: border-color 0.3s ease;
+}
+.project-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+@media (min-width: 768px) {
+  .project-card { padding: 2.5rem; }
+}
+/* dimmer than --accent so the travelling bright stretch of the border is what you notice */
+.project-card:hover { border-color: rgba(255, 255, 255, 0.22); }
+.project-card:hover::before { opacity: 1; }
+.project-card > * { position: relative; z-index: 1; }
+
+/* Screenshot behind a card's text: full colour, low opacity so the text stays readable. */
+.project-card > .card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top; /* keep the screenshot's header visible when a tall card crops it */
+  opacity: 0.42;
+  filter: saturate(1.6);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.project-card:hover > .card-bg { opacity: 0.6; }
+
+/* Description: bright text with a dark halo so it stays legible over any screenshot. */
+.project-card .card-blurb { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.85); }
+
+/* Description appears on hover / keyboard focus. Touch screens have no hover, so they always show it. */
+@media (hover: hover) {
+  .project-card .card-blurb {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .project-card:hover .card-blurb,
+  .project-card:focus-visible .card-blurb {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Darker scrim while hovered so the revealed description reads clearly. */
+.project-card:hover::after { background: linear-gradient(to bottom, rgba(13, 13, 13, 0.72), rgba(13, 13, 13, 0.5)); }
+/* Dark scrim over the image, under the text, so bright screenshots can't wash out the copy. */
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(to bottom, rgba(13, 13, 13, 0.55), rgba(13, 13, 13, 0.3));
+  pointer-events: none;
+}
+
+/* ─── ASCII field ───────────────────────────────────────── */
+/* Lower 60% of the hero; fades out at every edge so it reads as texture. */
+.ascii-field {
+  animation: fade-in 1.8s ease 0.2s both;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0, #000 28%, #000 82%, transparent 100%),
+    linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 28%, #000 82%, transparent 100%),
+    linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ─── ASCII figures behind the sections ─────────────────── */
+.ascii-figure {
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+/* ─── Page-wide ASCII cursor trail ──────────────────────── */
+/* Above the hero field and figures, below text and cards (which are z-10). */
+.ascii-cursor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ─── Lenis smooth-scroll base rules ────────────────────── */
+/* Copied from lenis/dist/lenis.css (MIT) so no deep package import is needed. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+
