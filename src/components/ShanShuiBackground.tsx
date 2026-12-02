@@ -128,8 +128,8 @@ export default function AsciiLandscape() {
       prev = new Uint8Array(cols * rows);
       rainExtra = new Float32Array(cols * rows);
       scale = cssH / WORLD_H;
-      // narrow / portrait layouts: columns of glyphs fall at different speeds
-      rainOn = cssW < 768 && !reduceMotion;
+      // rain disabled; stepRain/drops are now dead code (shortcut: left in place, delete if rain stays off)
+      rainOn = false;
       drops = Array.from({ length: cols }, () => ({
         y: -Math.random() * rows * 1.5,
         speed: 4 + Math.random() * 10,

@@ -64,11 +64,11 @@ export default function Home() {
                 Software Engineer
               </span>
             </h1>
-            <NowPlaying className="mt-6 xl:absolute xl:left-full xl:top-1/2 xl:ml-12 xl:mt-0 xl:-translate-y-1/2" />
           </div>
           <p style={{ animationDelay: "0.3s" }} className="animate-fade-in mt-6 max-w-md text-base text-muted md:text-lg">
-          📍 San Jose | Current undergrad student at SJSU interested in AI systems and backend engineering! My hobbies outside of programming include watching anime, playing poker, and golfing.
+          📍 San Jose | Current undergrad student at SJSU interested in AI systems and backend engineering! My hobbies outside of programming include watching anime, basketball, and golfing.
           </p>
+          <NowPlaying className="mt-6" />
           <div style={{ animationDelay: "0.45s" }} className="animate-fade-in mt-8">
             <a href="#work" className="btn-morph-hit">
               {/* invisible copy that keeps the link (the hover area) at full size while the visible button morphs */}

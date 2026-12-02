@@ -387,6 +387,11 @@ body {
   mask-composite: intersect;
 }
 
+/* small screens: the hero text runs lower, so keep the field under it */
+@media (max-width: 767px) {
+  .ascii-field { height: 38%; }
+}
+
 /* ─── ASCII figures behind the sections ─────────────────── */
 .ascii-figure {
   display: block;
